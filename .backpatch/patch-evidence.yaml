@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 2.8.4.1-backpatch-00001
+release: 2.8.4.1-backpatch-00002
 baseline: v2.8.4+backpatch.baseline
 fixes:
   - cve: CVE-2024-31573
@@ -10,12 +10,21 @@ fixes:
     basis: adapted
     artifacts:
       - org.xmlunit:xmlunit-core
-    note: New in this release; ported onto 2.8.4; fixed at 2.8.4.1-backpatch-00001 (backpatch-xmlunit@ddbe705..5ec5e84). Upstream's fix sets jdk.xml.enableExtensionFunctions through a call that JDK 8 to 21 reject silently, so on those JDKs it does not disable XSLT extension functions; this was measured on five JDKs. This release adds its own change that makes the default refusal work there, on top of upstream's.
+    note: Carried from 2.8.4.1-backpatch-00001; a superseded fix, ported onto 2.8.4 at 2.8.4.1-backpatch-00001 (backpatch-xmlunit@ddbe705..5ec5e84). Affects you if you run stylesheets that use XSLT extension functions through XMLUnit. XMLUnit now refuses XSLT extension functions, such as a call from the stylesheet to a Java method, in the stylesheets it runs (CVE-2024-31573). Running such a stylesheet with `Input.byTransforming`, `Transform` or `Transformation` now fails with an `XMLUnitException`. For a stylesheet you trust, pass `TransformerFactoryConfigurer.NoDtdButExtensionFunctions.configure(TransformerFactory.newInstance())` to `usingFactory` on the builder or `setFactory` on `Transformation`. That brings back the exposure the fix closes for every stylesheet run with that factory.
+  - cve: CVE-2024-31573
+    upstream_fix_url: https://github.com/xmlunit/xmlunit/commit/b81d48b71dfd2868bdfc30a3e17ff973f32bc15b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2024-31573
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-xmlunit/commit/c2cfe3a
+    basis: adapted
+    artifacts:
+      - org.xmlunit:xmlunit-core
+      - org.xmlunit:xmlunit-legacy
+    note: New in this release; ported onto 2.8.4; fixed at 2.8.4.1-backpatch-00002 (backpatch-xmlunit@c2cfe3a). Affects you if you run stylesheets that use XSLT extension functions through XMLUnit. XMLUnit now refuses XSLT extension functions, such as a call from the stylesheet to a Java method, in the stylesheets it runs (CVE-2024-31573). Running such a stylesheet with `Input.byTransforming`, `Transform` or `Transformation` now fails with an `XMLUnitException`. For a stylesheet you trust, pass `TransformerFactoryConfigurer.NoDtdButExtensionFunctions.configure(TransformerFactory.newInstance())` to `usingFactory` on the builder or `setFactory` on `Transformation`. That brings back the exposure the fix closes for every stylesheet run with that factory.
 tests:
-  commit: 5ec5e84619213f69628d1c16a27635d54f260624
-  command: mvn -B -T1 -pl xmlunit-core -am -Dmaven.test.failure.ignore=true clean test
+  commit: c2cfe3aff651e0620c893cad46ad9670c0a10a22
+  command: mvn -B -T1 -pl xmlunit-core,xmlunit-legacy -am -Dmaven.test.failure.ignore=true clean test
   runtime: openjdk version 1.8.0_382, Apache Maven 3.9.16
-  report: xmlunit-core-2.8.4.1-backpatch-00001-tests.zip
-  report_sha256: 5eaf989d150aed55db6e7c6dd79c6bef49295469f6d0d2e6fc70745ae9ba1c93
+  report: xmlunit-core-2.8.4.1-backpatch-00002-tests.zip
+  report_sha256: f3ad00d1836f7765a0bfbcc002d27ed1dd0fb381d2f36af4722a7994f80c47d9
   result: pass
-  note: 432 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
+  note: 922 tests at the patch commit, 0 of them skipped by the suite, 0 failed, 0 errors.
